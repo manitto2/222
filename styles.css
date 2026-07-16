@@ -1,0 +1,650 @@
+/* =========================================================
+   YOUR NAME — Marketer Portfolio
+   디자인 토큰 → 베이스 → 컴포넌트 → 애니메이션 → 반응형
+   ========================================================= */
+
+/* ---------- 1. 디자인 토큰 ---------- */
+:root {
+  /* 색: 포인트 컬러는 --accent 한 줄만 바꾸면 전체가 따라옵니다 */
+  --bg:        #FAFAF8;
+  --bg-alt:    #F2F1ED;
+  --ink:       #111111;
+  --ink-mid:   #55534E;
+  --ink-soft:  #8A8780;
+  --line:      #E2E0DA;
+  --accent:    #4A3AFF;
+  --accent-soft: rgba(74, 58, 255, 0.08);
+
+  /* 타이포 */
+  --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+          system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+
+  /* 여백 */
+  --gutter: clamp(1.25rem, 5vw, 3.5rem);
+  --section-y: clamp(5rem, 12vw, 9.5rem);
+  --maxw: 1100px;
+
+  /* 모션 */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 0.7s;
+}
+
+/* ---------- 2. 베이스 ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.7;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  word-break: keep-all;
+}
+
+h1, h2, h3 { margin: 0; line-height: 1.25; letter-spacing: -0.035em; font-weight: 700; }
+p { margin: 0; }
+ul, ol, dl, dd { margin: 0; padding: 0; }
+li { list-style: none; }
+em { font-style: normal; }
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection { background: var(--accent); color: #fff; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: var(--ink);
+  color: #fff;
+  padding: 0.75rem 1.25rem;
+}
+.skip-link:focus { left: 0; }
+
+/* ---------- 3. 네비게이션 ---------- */
+.nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  padding-block: 1.1rem;
+  transition: background 0.4s var(--ease), border-color 0.4s var(--ease),
+              padding 0.4s var(--ease);
+  border-bottom: 1px solid transparent;
+}
+
+/* JS가 스크롤 시 붙여주는 상태 */
+.nav.is-stuck {
+  background: rgba(250, 250, 248, 0.82);
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  border-bottom-color: var(--line);
+  padding-block: 0.7rem;
+}
+
+.nav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.nav__mark {
+  font-weight: 800;
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+}
+
+.nav__links {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.5vw, 2rem);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-mid);
+}
+
+.nav__links a { position: relative; transition: color 0.25s var(--ease); }
+.nav__links a:hover { color: var(--ink); }
+
+/* 밑줄 슬라이드 */
+.nav__links a:not(.nav__cta)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 100%;
+  height: 1px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.35s var(--ease);
+}
+.nav__links a:not(.nav__cta):hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.nav__cta {
+  background: var(--ink);
+  color: var(--bg);
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  transition: background 0.3s var(--ease), transform 0.3s var(--ease);
+}
+.nav__cta:hover { background: var(--accent); color: #fff; transform: translateY(-1px); }
+
+/* ---------- 4. 히어로 ---------- */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding-block: 8rem 6rem;
+}
+
+.hero__eyebrow {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1.75rem;
+}
+
+.hero__title {
+  font-size: clamp(2.6rem, 8.5vw, 5.6rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+/* 각 줄을 마스킹해 아래에서 밀어 올리는 등장 */
+.hero__title .line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em; /* 디센더 잘림 방지 */
+}
+.hero__title .line__in { display: inline-block; }
+.hero__title em { color: var(--accent); }
+
+.hero__desc {
+  margin-top: 2rem;
+  max-width: 34rem;
+  color: var(--ink-mid);
+  font-size: clamp(0.95rem, 1.6vw, 1.075rem);
+  line-height: 1.85;
+}
+
+.hero__actions {
+  margin-top: 2.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.9rem 1.75rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  transition: transform 0.3s var(--ease), background 0.3s var(--ease),
+              color 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+.btn--primary { background: var(--ink); color: var(--bg); }
+.btn--primary:hover { background: var(--accent); transform: translateY(-2px); }
+.btn--ghost { border-color: var(--line); color: var(--ink); }
+.btn--ghost:hover { border-color: var(--ink); transform: translateY(-2px); }
+
+.hero__scroll {
+  position: absolute;
+  left: 50%;
+  bottom: 2rem;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+.hero__scroll-text {
+  font-size: 0.625rem;
+  letter-spacing: 0.24em;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.hero__scroll-line {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, var(--ink-soft), transparent);
+  animation: scroll-pulse 2.2s var(--ease) infinite;
+  transform-origin: top;
+}
+
+@keyframes scroll-pulse {
+  0%   { transform: scaleY(0); opacity: 0; }
+  40%  { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+
+/* ---------- 5. 마퀴 ---------- */
+.marquee {
+  border-block: 1px solid var(--line);
+  background: var(--bg-alt);
+  padding-block: 0.9rem;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.marquee__track {
+  display: inline-flex;
+  gap: 2rem;
+  animation: marquee 38s linear infinite;
+  will-change: transform;
+}
+.marquee__track span {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--ink-soft);
+  padding-right: 2rem;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ---------- 6. 섹션 공통 ---------- */
+.section { padding-block: var(--section-y); }
+.section--work { background: var(--bg-alt); }
+
+.section__head {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+.section__num {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+.section__title {
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 800;
+}
+
+/* ---------- 7. About ---------- */
+.about {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 4rem);
+}
+.about__lead > p:first-child {
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.5;
+  margin-bottom: 1.75rem;
+  max-width: 26ch;
+}
+.about__body {
+  color: var(--ink-mid);
+  max-width: 46rem;
+  margin-bottom: 1rem;
+}
+
+.about__points {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.point {
+  padding: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  transition: transform 0.4s var(--ease), border-color 0.4s var(--ease);
+}
+.point:hover { transform: translateY(-4px); border-color: var(--ink); }
+.point__num {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  margin-bottom: 0.85rem;
+}
+.point h3 { font-size: 1.0625rem; margin-bottom: 0.6rem; }
+.point p { font-size: 0.9rem; color: var(--ink-mid); line-height: 1.75; }
+
+/* ---------- 8. Work ---------- */
+.work__notice {
+  font-size: 0.9rem;
+  color: var(--ink-mid);
+  background: var(--accent-soft);
+  border-left: 2px solid var(--accent);
+  padding: 1rem 1.25rem;
+  border-radius: 0 8px 8px 0;
+  margin-bottom: 2.5rem;
+  max-width: 46rem;
+}
+.work__notice strong { color: var(--ink); font-weight: 700; }
+
+.cards {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  transition: transform 0.45s var(--ease), border-color 0.45s var(--ease),
+              box-shadow 0.45s var(--ease);
+}
+.card:hover {
+  transform: translateY(-5px);
+  border-color: var(--ink);
+  box-shadow: 0 18px 40px -22px rgba(17, 17, 17, 0.28);
+}
+
+.card__top {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.1rem;
+}
+
+/* 샘플 표기 — 실제 실적과 혼동되지 않도록 항상 노출 */
+.badge {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid rgba(74, 58, 255, 0.22);
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+}
+.card__cat {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.card__title {
+  font-size: clamp(1.25rem, 2.6vw, 1.65rem);
+  margin-bottom: 0.4rem;
+}
+.card__sub {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+  margin-bottom: 1.75rem;
+}
+
+.card__body {
+  display: grid;
+  gap: 1.1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.card__body > div {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+.card__body dt {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink);
+  padding-top: 0.28rem;
+  letter-spacing: -0.01em;
+}
+.card__body dd {
+  font-size: 0.9rem;
+  color: var(--ink-mid);
+  line-height: 1.8;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 1.75rem;
+}
+.tags li {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ink-mid);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.28rem 0.7rem;
+}
+
+/* ---------- 9. Skills ---------- */
+.skills { display: grid; }
+.skills__row {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 1.5rem;
+  align-items: start;
+  padding-block: 1.75rem;
+  border-top: 1px solid var(--line);
+}
+.skills__row:last-child { border-bottom: 1px solid var(--line); }
+
+.skills__label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding-top: 0.35rem;
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chips li {
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  transition: border-color 0.3s var(--ease), color 0.3s var(--ease),
+              transform 0.3s var(--ease);
+}
+.chips li:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-2px);
+}
+
+/* ---------- 10. Contact ---------- */
+.section--contact {
+  background: var(--ink);
+  color: var(--bg);
+}
+.section--contact .section__title { color: var(--bg); }
+.section--contact .section__num { color: #fff; opacity: 0.5; }
+
+.contact__lead {
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.45;
+  margin-bottom: 2.5rem;
+}
+.contact__lead em { color: #A79BFF; }
+
+.contact__mail {
+  display: inline-block;
+  position: relative;
+  font-size: clamp(1.25rem, 4.5vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--bg);
+  word-break: break-all;
+}
+/* 언더라인 슬라이드 인 */
+.contact__mail::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0.05em;
+  width: 100%;
+  height: 2px;
+  background: #A79BFF;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s var(--ease);
+}
+.contact__mail:hover::after { transform: scaleX(1); }
+.contact__mail:hover { color: #A79BFF; transition: color 0.35s var(--ease); }
+
+.contact__note {
+  margin-top: 2rem;
+  font-size: 0.875rem;
+  color: rgba(250, 250, 248, 0.5);
+}
+
+/* ---------- 11. 푸터 ---------- */
+.footer {
+  background: var(--ink);
+  color: rgba(250, 250, 248, 0.45);
+  padding-block: 2rem;
+  border-top: 1px solid rgba(250, 250, 248, 0.12);
+  font-size: 0.8rem;
+}
+.footer__inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.footer a { transition: color 0.3s var(--ease); }
+.footer a:hover { color: var(--bg); }
+
+/* =========================================================
+   12. 애니메이션
+   중요: 초기 숨김은 .js-enabled 아래에서만 적용합니다.
+   JS가 실패하거나 꺼져 있으면 콘텐츠는 그냥 보입니다.
+   ========================================================= */
+
+/* 히어로 순차 등장 */
+.js-enabled .hero__title .line__in,
+.js-enabled [data-hero] {
+  opacity: 0;
+  transform: translateY(100%);
+}
+.js-enabled [data-hero]:not(.line__in) { transform: translateY(20px); }
+
+.js-enabled .hero.is-in [data-hero],
+.js-enabled .hero.is-in .line__in {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+}
+
+/* stagger — 80ms 간격 */
+.js-enabled .hero.is-in [data-hero="1"] { transition-delay: 0.05s; }
+.js-enabled .hero.is-in [data-hero="2"] { transition-delay: 0.13s; }
+.js-enabled .hero.is-in [data-hero="3"] { transition-delay: 0.21s; }
+.js-enabled .hero.is-in [data-hero="4"] { transition-delay: 0.29s; }
+.js-enabled .hero.is-in [data-hero="5"] { transition-delay: 0.42s; }
+.js-enabled .hero.is-in [data-hero="6"] { transition-delay: 0.50s; }
+.js-enabled .hero.is-in [data-hero="7"] { transition-delay: 0.70s; }
+
+/* 스크롤 진입 페이드업 (1회) */
+.js-enabled .reveal {
+  opacity: 0;
+  transform: translateY(28px);
+}
+.js-enabled .reveal.is-in {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+/* 카드/포인트는 순서대로 살짝 어긋나게 */
+.js-enabled .cards .reveal.is-in:nth-child(2) { transition-delay: 0.1s; }
+.js-enabled .cards .reveal.is-in:nth-child(3) { transition-delay: 0.2s; }
+.js-enabled .about__points .reveal.is-in:nth-child(2) { transition-delay: 0.1s; }
+.js-enabled .about__points .reveal.is-in:nth-child(3) { transition-delay: 0.2s; }
+.js-enabled .skills__row.is-in:nth-child(2) { transition-delay: 0.08s; }
+.js-enabled .skills__row.is-in:nth-child(3) { transition-delay: 0.16s; }
+.js-enabled .skills__row.is-in:nth-child(4) { transition-delay: 0.24s; }
+
+/* ---------- 13. 반응형 ---------- */
+@media (max-width: 720px) {
+  .nav__links { gap: 0.9rem; font-size: 0.8125rem; }
+  .nav__links a[href="#skills"] { display: none; }
+
+  .card__body > div {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+  }
+  .card__body dt { padding-top: 0; color: var(--accent); }
+
+  .skills__row {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+  .btn { flex: 1 1 auto; }
+}
+
+/* ---------- 14. 모션 최소화 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* 모션을 끄더라도 콘텐츠는 반드시 보이게 */
+  .js-enabled .reveal,
+  .js-enabled [data-hero],
+  .js-enabled .hero__title .line__in {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .marquee__track { animation: none; }
+  .hero__scroll-line { animation: none; opacity: 0.6; }
+}
